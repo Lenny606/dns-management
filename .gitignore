@@ -12,3 +12,9 @@ dist-ssr
 __unconfig*
 todos.json
 .idea
+.agent
+
+# SQLite database
+sqlite.db
+sqlite.db-shm
+sqlite.db-wal

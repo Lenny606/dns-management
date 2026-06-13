@@ -1,5 +1,8 @@
 import { toolDefinition } from '@tanstack/ai'
 import { z } from 'zod'
+import { db } from '../db'
+import { domains, dnsRecords } from '../db/schema'
+import { eq, and } from 'drizzle-orm'
 
 // Shared definitions
 export const getDnsInfoDef = toolDefinition({
@@ -34,18 +37,48 @@ export const updateDnsRecordDef = toolDefinition({
 // Server implementations
 export const getDnsInfo = getDnsInfoDef.server(async ({ domain }) => {
   console.log(`Getting DNS info for ${domain}`)
-  // Mock data
+  
+  const domainData = await db.query.domains.findFirst({
+    where: eq(domains.name, domain),
+    with: {
+      records: true
+    }
+  })
+
+  if (!domainData) {
+    return { records: [] }
+  }
+
   return {
-    records: [
-      { type: 'A', value: '192.168.1.1', ttl: 3600 },
-      { type: 'MX', value: 'mail.example.com', ttl: 3600 },
-    ],
+    records: domainData.records.map(r => ({
+      type: r.type,
+      value: r.value,
+      ttl: r.ttl
+    }))
   }
 })
 
 export const updateDnsRecord = updateDnsRecordDef.server(async ({ domain, type, value }) => {
   console.log(`Updating DNS record for ${domain}: ${type} -> ${value}`)
-  // Mock success
+  
+  const domainData = await db.query.domains.findFirst({
+    where: eq(domains.name, domain)
+  })
+
+  if (!domainData) {
+    return {
+      success: false,
+      message: `Domain ${domain} not found`
+    }
+  }
+
+  await db.update(dnsRecords)
+    .set({ value })
+    .where(and(
+      eq(dnsRecords.domainId, domainData.id),
+      eq(dnsRecords.type, type)
+    ))
+
   return {
     success: true,
     message: `Successfully updated ${type} record for ${domain} to ${value}`,
