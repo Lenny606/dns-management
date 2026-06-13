@@ -11,6 +11,8 @@ type DomainSeed = {
   serial: string;
   status?: 'active' | 'inactive';
   type?: 'primary' | 'secondary';
+  // Platnost = datum přidání z původního obrázku + 1 rok.
+  expiresAt?: Date;
   records: DnsRecordSeed[];
 };
 
@@ -18,6 +20,7 @@ const domainSeeds: DomainSeed[] = [
   {
     name: 'expenser.cz',
     serial: '2026060703',
+    expiresAt: new Date('2027-06-07T20:21:00'), // přidáno 07.06.26 + 1 rok
     records: [
       { type: 'A', value: '185.199.108.153' },
       { type: 'AAAA', value: '2606:50c0:8000::153' },
@@ -29,6 +32,7 @@ const domainSeeds: DomainSeed[] = [
   {
     name: 'iamtom.site',
     serial: '2026060704',
+    expiresAt: new Date('2027-06-07T20:21:00'), // přidáno 07.06.26 + 1 rok
     records: [
       { type: 'A', value: '76.76.21.21' },
       { type: 'CNAME', value: 'cname.vercel-dns.com' },
@@ -38,6 +42,7 @@ const domainSeeds: DomainSeed[] = [
   {
     name: 'nodeflow.site',
     serial: '2026021103',
+    expiresAt: new Date('2026-12-29T11:53:00'), // přidáno 29.12.25 + 1 rok
     records: [
       { type: 'A', value: '104.21.45.12' },
       { type: 'AAAA', value: '2606:4700:3035::ac43:8b2d' },
@@ -48,6 +53,7 @@ const domainSeeds: DomainSeed[] = [
   {
     name: 'picolino.site',
     serial: '2025122202',
+    expiresAt: new Date('2026-12-22T13:51:00'), // přidáno 22.12.25 + 1 rok
     records: [
       { type: 'A', value: '203.0.113.42' },
       { type: 'CNAME', value: 'picolino.site.cdn.cloudflare.net' },
@@ -57,6 +63,7 @@ const domainSeeds: DomainSeed[] = [
   {
     name: 'previweb.site',
     serial: '2026021302',
+    expiresAt: new Date('2027-02-13T18:46:00'), // přidáno 13.02.26 + 1 rok
     records: [
       { type: 'A', value: '198.51.100.7' },
       { type: 'AAAA', value: '2001:db8:42::7' },
@@ -67,21 +74,12 @@ const domainSeeds: DomainSeed[] = [
   {
     name: 'uparkustraznice.cz',
     serial: '2026061102',
+    expiresAt: new Date('2027-06-11T18:05:00'), // přidáno 11.06.26 + 1 rok
     records: [
       { type: 'A', value: '81.2.194.10' },
       { type: 'CNAME', value: 'www.uparkustraznice.cz' },
       { type: 'MX', value: 'mail.uparkustraznice.cz' },
       { type: 'TXT', value: 'v=spf1 mx ~all' },
-    ],
-  },
-  {
-    name: 'example.com',
-    serial: '2026061301',
-    records: [
-      { type: 'A', value: '1.2.3.4' },
-      { type: 'AAAA', value: '2001:db8::1' },
-      { type: 'MX', value: 'mail.example.com' },
-      { type: 'TXT', value: 'v=spf1 include:_spf.example.com ~all' },
     ],
   },
 ];
@@ -98,6 +96,7 @@ async function seed() {
         serial: d.serial,
         status: d.status ?? 'active',
         type: d.type ?? 'primary',
+        expiresAt: d.expiresAt ?? null,
       })),
     )
     .onConflictDoNothing();

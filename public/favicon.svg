@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <style>
+    .accent {
+      stop-color: #4fb8b2;
+    }
+    .primary {
+      stop-color: #173a40;
+    }
+    .glow {
+      fill: #4fb8b2;
+    }
+    @media (prefers-color-scheme: dark) {
+      .primary {
+        stop-color: #60d7cf;
+      }
+      .accent {
+        stop-color: #d7ece8;
+      }
+      .glow {
+        fill: #60d7cf;
+      }
+    }
+  </style>
+  <defs>
+    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" class="accent" />
+      <stop offset="100%" class="primary" />
+    </linearGradient>
+  </defs>
+  <!-- Center circle/server -->
+  <circle cx="16" cy="16" r="5" fill="url(#grad)" />
+  
+  <!-- Network orbits -->
+  <circle cx="16" cy="16" r="10" stroke="url(#grad)" stroke-dasharray="2 3" stroke-width="1.5" />
+  <circle cx="16" cy="16" r="14" stroke="url(#grad)" stroke-width="2" />
+  
+  <!-- Connection lines/spokes -->
+  <line x1="16" y1="2" x2="16" y2="11" stroke="url(#grad)" stroke-width="2" stroke-linecap="round" />
+  <line x1="16" y1="21" x2="16" y2="30" stroke="url(#grad)" stroke-width="2" stroke-linecap="round" />
+  <line x1="2" y1="16" x2="11" y2="16" stroke="url(#grad)" stroke-width="2" stroke-linecap="round" />
+  <line x1="21" y1="16" x2="30" y2="16" stroke="url(#grad)" stroke-width="2" stroke-linecap="round" />
+  
+  <!-- Glowing nodes -->
+  <circle cx="16" cy="2" r="2" class="glow" />
+  <circle cx="16" cy="30" r="2" class="glow" />
+  <circle cx="2" cy="16" r="2" class="glow" />
+  <circle cx="30" cy="16" r="2" class="glow" />
+</svg>

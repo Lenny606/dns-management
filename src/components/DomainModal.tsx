@@ -18,6 +18,7 @@ export default function DomainModal({ mode, domainId, onClose }: DomainModalProp
   const [status, setStatus] = useState<'active' | 'inactive'>('active')
   const [serial, setSerial] = useState('')
   const [folder, setFolder] = useState('')
+  const [expiresAt, setExpiresAt] = useState('')
   
   // Loading & error states
   const [loadingDomain, setLoadingDomain] = useState(false)
@@ -47,6 +48,15 @@ export default function DomainModal({ mode, domainId, onClose }: DomainModalProp
             setStatus(domain.status as 'active' | 'inactive')
             setSerial(domain.serial)
             setFolder(domain.folder ?? '')
+            if (domain.expiresAt) {
+              const d = new Date(domain.expiresAt)
+              const yyyy = d.getFullYear()
+              const mm = String(d.getMonth() + 1).padStart(2, '0')
+              const dd = String(d.getDate()).padStart(2, '0')
+              setExpiresAt(`${yyyy}-${mm}-${dd}`)
+            } else {
+              setExpiresAt('')
+            }
           } else {
             setServerError('Doména nebyla nalezena.')
           }
@@ -65,6 +75,7 @@ export default function DomainModal({ mode, domainId, onClose }: DomainModalProp
       setStatus('active')
       setSerial(generateDefaultSerial())
       setFolder('')
+      setExpiresAt('')
       setErrors({})
       setServerError(null)
     }
@@ -99,6 +110,7 @@ export default function DomainModal({ mode, domainId, onClose }: DomainModalProp
         status,
         serial: serial.trim(),
         folder: folder.trim() || null,
+        expiresAt: expiresAt ? new Date(expiresAt) : null,
       }
 
       if (mode === 'edit' && domainId) {
@@ -237,19 +249,34 @@ export default function DomainModal({ mode, domainId, onClose }: DomainModalProp
                 )}
               </div>
 
-              {/* Folder */}
-              <div>
-                <label className="mb-1.5 block text-sm font-bold text-[var(--sea-ink)]">
-                  Složka <span className="text-xs font-normal text-[var(--sea-ink-soft)]">(nepovinné)</span>
-                </label>
-                <input
-                  type="text"
-                  value={folder}
-                  onChange={(e) => setFolder(e.target.value)}
-                  placeholder="Klientské projekty"
-                  className="demo-input"
-                  disabled={submitting}
-                />
+              {/* Grid for Folder and Expires At */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1.5 block text-sm font-bold text-[var(--sea-ink)]">
+                    Složka <span className="text-xs font-normal text-[var(--sea-ink-soft)]">(nepovinné)</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={folder}
+                    onChange={(e) => setFolder(e.target.value)}
+                    placeholder="Klientské projekty"
+                    className="demo-input"
+                    disabled={submitting}
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-sm font-bold text-[var(--sea-ink)]">
+                    Datum expirace <span className="text-xs font-normal text-[var(--sea-ink-soft)]">(nepovinné)</span>
+                  </label>
+                  <input
+                    type="date"
+                    value={expiresAt}
+                    onChange={(e) => setExpiresAt(e.target.value)}
+                    className="demo-input"
+                    disabled={submitting}
+                  />
+                </div>
               </div>
             </div>
 

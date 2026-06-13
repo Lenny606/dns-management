@@ -13,6 +13,8 @@ export const domains = sqliteTable('domains', {
   serial: text('serial').notNull(),
   // složka
   folder: text('folder'),
+  // platnost do (expirace) — ručně vyplňované, nullable
+  expiresAt: integer('expires_at', { mode: 'timestamp' }),
   // přidáno
   createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
   // změněno
@@ -24,6 +26,26 @@ export const domains = sqliteTable('domains', {
 
 export const domainsRelations = relations(domains, ({ many }) => ({
   records: many(dnsRecords),
+  reminders: many(domainReminders),
+}));
+
+// Perzistentní upozornění na blížící se / proběhlou expiraci domény.
+// Generuje je periodická kontrola (node-cron); aktivní = dismissedAt IS NULL.
+export const domainReminders = sqliteTable('domain_reminders', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  domainId: integer('domain_id').references(() => domains.id, { onDelete: 'cascade' }).notNull(),
+  // soon = blíží se expirace (do lead dní), expired = po platnosti
+  level: text('level', { enum: ['soon', 'expired'] }).notNull(),
+  createdAt: integer('created_at', { mode: 'timestamp' }).notNull().$defaultFn(() => new Date()),
+  // null = aktivní upozornění; vyplněné = uživatel zavřel
+  dismissedAt: integer('dismissed_at', { mode: 'timestamp' }),
+});
+
+export const domainRemindersRelations = relations(domainReminders, ({ one }) => ({
+  domain: one(domains, {
+    fields: [domainReminders.domainId],
+    references: [domains.id],
+  }),
 }));
 
 export const dnsRecords = sqliteTable('dns_records', {

@@ -23,6 +23,7 @@ export type CreateDomainInput = {
   type: 'primary' | 'secondary'
   serial: string
   folder?: string | null
+  expiresAt?: Date | null
 }
 
 export type UpdateDomainInput = {
@@ -31,6 +32,7 @@ export type UpdateDomainInput = {
   type: 'primary' | 'secondary'
   serial: string
   folder?: string | null
+  expiresAt?: Date | null
 }
 
 /** Creates a new domain and returns it. */

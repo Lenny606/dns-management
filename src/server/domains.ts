@@ -19,6 +19,10 @@ const domainSchema = z.object({
   type: z.enum(['primary', 'secondary']),
   serial: z.string().trim().min(1, 'Sériové číslo je povinné'),
   folder: z.string().trim().nullable().optional(),
+  expiresAt: z.preprocess(
+    (val) => (val ? new Date(val as string | number | Date) : null),
+    z.date().nullable().optional()
+  ),
 })
 
 export const createDomainFn = createServerFn({ method: 'POST' })
