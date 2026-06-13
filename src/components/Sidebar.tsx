@@ -1,12 +1,10 @@
 import { Link } from '@tanstack/react-router'
-import { LayoutDashboard, Settings, Users, FileText, Bot } from 'lucide-react'
+import { LayoutDashboard, Settings, Bot } from 'lucide-react'
 
 export default function Sidebar() {
   const menuItems = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/ai', label: 'AI Assistant', icon: Bot },
-    { to: '/about', label: 'Reports', icon: FileText },
-    { to: '#', label: 'Users', icon: Users },
     { to: '#', label: 'Settings', icon: Settings },
   ]
 
