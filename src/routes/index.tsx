@@ -1,9 +1,12 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { useState } from 'react'
+import { createFileRoute, useRouter } from '@tanstack/react-router'
 import { createServerFn } from '@tanstack/react-start'
 import { Pencil, Trash2 } from 'lucide-react'
 import { z } from 'zod'
 import { getAllDomains } from '#/repositories/domain-repository'
 import DomainModal from '#/components/DomainModal'
+import ConfirmModal from '#/components/ConfirmModal'
+import { deleteDomainFn } from '#/server/domains'
 
 // Server boundary: keeps the repository (and better-sqlite3) on the server.
 const fetchDomains = createServerFn({ method: 'GET' }).handler(async () => {
@@ -34,8 +37,12 @@ function App() {
   const domains = Route.useLoaderData()
   const { modal, domainId } = Route.useSearch()
   const navigate = Route.useNavigate()
+  const router = useRouter()
+
+  const [deleteTarget, setDeleteTarget] = useState<{ id: number; name: string } | null>(null)
 
   const handleCloseModal = () => {
+
     navigate({
       search: (prev) => {
         const { modal: _, domainId: __, ...rest } = prev
@@ -128,6 +135,9 @@ function App() {
                           type="button"
                           aria-label="Smazat"
                           title="Smazat"
+                          onClick={() => {
+                            setDeleteTarget({ id: domain.id, name: domain.name })
+                          }}
                           className="rounded-lg p-2 text-[var(--sea-ink-soft)] transition hover:bg-red-500/10 hover:text-red-600"
                         >
                           <Trash2 size={16} />
@@ -149,6 +159,22 @@ function App() {
           onClose={handleCloseModal}
         />
       )}
+
+      <ConfirmModal
+        isOpen={deleteTarget !== null}
+        title="Smazat doménu"
+        message={`Opravdu chcete smazat doménu ${deleteTarget?.name}? Tato akce je nevratná.`}
+        confirmLabel="Smazat"
+        cancelLabel="Zrušit"
+        isDanger={true}
+        onConfirm={async () => {
+          if (deleteTarget) {
+            await deleteDomainFn({ data: deleteTarget.id })
+            await router.invalidate()
+          }
+        }}
+        onClose={() => setDeleteTarget(null)}
+      />
     </div>
   )
 }

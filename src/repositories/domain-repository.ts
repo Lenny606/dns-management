@@ -49,3 +49,13 @@ export async function updateDomain(id: number, input: UpdateDomainInput) {
   return updated
 }
 
+/** Deletes a domain by id. */
+export async function deleteDomain(id: number) {
+  const [deleted] = await db
+    .delete(domains)
+    .where(eq(domains.id, id))
+    .returning()
+  return deleted
+}
+
+

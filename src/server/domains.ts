@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { z } from 'zod'
 import {
   createDomain,
+  deleteDomain,
   getDomainById,
   updateDomain,
 } from '#/repositories/domain-repository'
@@ -36,3 +37,10 @@ export const updateDomainFn = createServerFn({ method: 'POST' })
     const { id, ...rest } = data
     return updateDomain(id, rest)
   })
+
+export const deleteDomainFn = createServerFn({ method: 'POST' })
+  .validator(z.number())
+  .handler(async ({ data: id }) => {
+    return deleteDomain(id)
+  })
+
